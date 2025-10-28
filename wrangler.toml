@@ -1,0 +1,11 @@
+name = "contador-wins"
+main = "worker.js"
+compatibility_date = "2025-10-27"
+
+kv_namespaces = [
+  { binding = "COUNTER", id = "<TU_KV_NAMESPACE_ID>" }
+]
+
+[site]
+bucket = "./public"
+entry-point = "workers-site"

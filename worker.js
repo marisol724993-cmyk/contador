@@ -1,26 +1,32 @@
-let count = 0;
-
+// worker.js
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/add") {
-      count++;
-      return new Response("OK");
-    }
-    if (url.pathname === "/subtract") {
-      count--;
-      return new Response("OK");
-    }
-    if (url.pathname === "/reset") {
-      count = 0;
-      return new Response("OK");
-    }
     if (url.pathname === "/status") {
-      return Response.json({ count });
+      let value = await env.COUNTER.get("count") || "0";
+      return new Response(JSON.stringify({ count: parseInt(value) }));
     }
 
-    // Servir el HTML desde /public
+    if (url.pathname === "/add") {
+      let value = parseInt(await env.COUNTER.get("count") || "0");
+      value++;
+      await env.COUNTER.put("count", value.toString());
+      return new Response("OK");
+    }
+
+    if (url.pathname === "/subtract") {
+      let value = parseInt(await env.COUNTER.get("count") || "0");
+      value--;
+      await env.COUNTER.put("count", value.toString());
+      return new Response("OK");
+    }
+
+    if (url.pathname === "/reset") {
+      await env.COUNTER.put("count", "0");
+      return new Response("OK");
+    }
+
     return env.ASSETS.fetch(request);
   }
 };
