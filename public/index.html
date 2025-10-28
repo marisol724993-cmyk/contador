@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Contador Rosita (Mix It Up Worker)</title>
+  <style>
+    /* === ESTILOS GENERALES === */
+    html, body {
+      background: transparent; /* Fondo completamente transparente */
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      display: flex; /* Centrar el contador en pantalla */
+      justify-content: center;
+      align-items: center;
+      font-family: 'Poppins', sans-serif; /* Fuente elegante */
+    }
+
+    /* === CONTENEDOR DEL CONTADOR === */
+    .counter-container {
+      background: rgba(255, 240, 247, 0.8); /* Fondo rosita semi-transparente */
+      border: 3px solid #ff80bf; /* Borde rosado */
+      border-radius: 20px; /* Bordes redondeados */
+      padding: 25px 45px;
+      box-shadow: 0 4px 15px rgba(254, 128, 191, 0.35); /* Sombra suave */
+      text-align: center;
+    }
+
+    /* === TÍTULO ("Wins:") === */
+    h1 {
+      font-size: 2rem;
+      color: #d63384; /* Rosa fuerte */
+      margin: 0 0 10px;
+    }
+
+    /* === NÚMERO PRINCIPAL DEL CONTADOR === */
+    .count {
+      font-size: 3.2rem;
+      font-weight: 700;
+      color: #ff66b2; /* Rosa medio */
+      transition: transform 0.15s ease, color 0.3s ease;
+    }
+
+    /* === ANIMACIÓN DE REBOTE AL CAMBIAR EL NÚMERO === */
+    .count.bump {
+      animation: bump 0.3s ease;
+    }
+
+    @keyframes bump {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.3); color: #ff3399; }  
+      60% { transform: scale(0.9); color: #ff99cc; }  
+      100% { transform: scale(1); color: #ff66b2; }  
+    }
+  </style>
+</head>
+<body>
+
+  <!-- === ESTRUCTURA DEL CONTADOR === -->
+  <div class="counter-container">
+    <h1>Wins:</h1>
+    <div class="count" id="count">0 / 10</div>
+  </div>
+
+  <script>
+    /* ============================================================
+       CONFIGURACIÓN BÁSICA
+       ============================================================ */
+    const MAX_WINS = 10;                // Máximo número en el contador
+    const DISPLAY = document.getElementById('count');
+    let count = 0;                      // Valor inicial local
+    const WORKER_URL = "https://contador-8gt.pages.dev"; // Tu Worker
+
+    /* ============================================================
+       FUNCIÓN PARA ACTUALIZAR EL CONTADOR VISUALMENTE
+       ============================================================ */
+    function updateDisplay() {
+      DISPLAY.textContent = `${count} / ${MAX_WINS}`;
+      DISPLAY.classList.remove('bump');
+      void DISPLAY.offsetWidth; // reinicia animación
+      DISPLAY.classList.add('bump');
+    }
+
+    /* ============================================================
+       FUNCIONES PARA COMUNICARSE CON EL WORKER
+       ============================================================ */
+    async function sendAction(action) {
+      try {
+        await fetch(`${WORKER_URL}/${action}`, { method: "POST" });
+      } catch (e) {
+        console.warn("Error al enviar acción:", action, e);
+      }
+    }
+
+    async function fetchCount() {
+      try {
+        const res = await fetch(`${WORKER_URL}/status`);
+        const data = await res.json();
+        if (data.count !== undefined) {
+          count = data.count;
+          updateDisplay();
+        }
+      } catch (e) {
+        console.warn("Error al obtener contador:", e);
+      }
+    }
+
+    /* ============================================================
+       TECLAS DE PRUEBA (1 = add, 2 = subtract, 3 = reset)
+       ============================================================ */
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "1") sendAction("add");
+      if (e.key === "2") sendAction("subtract");
+      if (e.key === "3") sendAction("reset");
+    });
+
+    /* ============================================================
+       POLLING: CONSULTAR EL CONTADOR CADA 2 SEGUNDOS
+       ============================================================ */
+    fetchCount(); // valor inicial
+    setInterval(fetchCount, 2000);
+  </script>
+
+</body>
+</html>

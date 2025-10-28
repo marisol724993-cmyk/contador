@@ -1,0 +1,8 @@
+{
+  "name": "contador",
+  "main": "worker.js",
+  "compatibility_date": "2025-10-27",
+  "assets": {
+    "directory": "./public"
+  }
+}
